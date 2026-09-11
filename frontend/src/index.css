@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-grid: rgba(200, 205, 215, 0.45);
+    --bg-surface: #FFFFFF;
+    --bg-[#080A0F]: #F8FAFC;
+    --text-[#F5F7FA]: #0F172A;
+  }
+  
+  .dark {
+    --bg-grid: rgba(40, 46, 57, 0.25);
+    --bg-surface: #11151D;
+    --bg-[#080A0F]: #080A0F;
+    --text-[#F5F7FA]: #F5F7FA;
+  }
+}
+
+/* Engineering Grid Background - Consistent Across All Pages */
+.bg-engineering-grid {
+  background-size: 24px 24px;
+  background-image: 
+    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
