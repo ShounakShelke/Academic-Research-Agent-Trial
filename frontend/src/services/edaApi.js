@@ -1,5 +1,6 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const edaApi = {
-  run: (datasetId) => apiRequest('/api/eda', { method: 'POST', body: JSON.stringify({ datasetId }) })
+  runEDA: (datasetId) => apiClient.post('/api/eda', { dataset_id: datasetId }),
+  run: (datasetId) => apiClient.post('/api/eda', { dataset_id: datasetId }),
 };

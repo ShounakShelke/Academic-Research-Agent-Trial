@@ -1,40 +1,45 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
+from typing import List, Optional
+from app.schemas import GraphResponse, GraphNode, GraphStats
+from app.services.graph_service import GraphService
 
-from app.services.graph_service import graph_service
+router = APIRouter(prefix="/api/graph", tags=["Knowledge Graph"])
 
-router = APIRouter(prefix="/api/graph", tags=["graph"])
+@router.get("", response_model=GraphResponse)
+def get_graph_data(limit: int = Query(150, ge=1, le=500)):
+    return GraphService.get_instance().get_graph(limit=limit)
 
+@router.get("/stats", response_model=GraphStats)
+def get_graph_stats():
+    return GraphService.get_instance().get_stats()
 
-@router.get("")
-def get_graph():
-    return graph_service.as_payload()
+@router.get("/node/{node_id}", response_model=GraphNode)
+def get_graph_node(node_id: str):
+    node = GraphService.get_instance().get_node(node_id)
+    if not node:
+        raise HTTPException(status_code=404, detail=f"Graph node '{node_id}' not found.")
+    return node
 
+@router.get("/node/{node_id}/neighbors", response_model=GraphResponse)
+def get_node_neighbors(node_id: str):
+    return GraphService.get_instance().get_neighbors(node_id)
 
-@router.get("/stats")
-def graph_stats():
-    return graph_service.stats()
-
-
-@router.get("/sync")
-def graph_sync():
-    return {"status": "synced", **graph_service.stats()}
-
-
-@router.get("/search")
-def graph_search(q: str = Query("")):
-    return graph_service.search(q)
-
+@router.get("/search", response_model=List[GraphNode])
+def search_graph(q: str = Query(..., min_length=1)):
+    return GraphService.get_instance().search(q)
 
 @router.get("/path")
-def graph_path(source: str, target: str):
-    return graph_service.path(source, target)
+def find_graph_path(from_id: str = Query(..., alias="from"), to_id: str = Query(..., alias="to")):
+    path = GraphService.get_instance().find_path(from_id, to_id)
+    if not path:
+        raise HTTPException(status_code=404, detail="No path found between the specified nodes.")
+    return {"from": from_id, "to": to_id, "path": path, "length": len(path) - 1}
 
-
-@router.get("/node/{node_id}")
-def graph_node(node_id: str):
-    return {"id": node_id, "neighbors": graph_service.neighbors(node_id)}
-
-
-@router.get("/node/{node_id}/neighbors")
-def graph_neighbors(node_id: str):
-    return graph_service.neighbors(node_id)
+@router.post("/sync")
+def sync_graph():
+    stats = GraphService.get_instance().get_stats()
+    return {
+        "status": "synchronized",
+        "synced_nodes": stats.total_nodes,
+        "synced_edges": stats.total_relationships
+    }

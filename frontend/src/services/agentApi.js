@@ -1,5 +1,14 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const agentApi = {
-  runs: () => apiRequest('/api/agents/runs')
+  getRuns: (params) => apiClient.get('/api/agents/runs', params),
+  runs: (params) => apiClient.get('/api/agents/runs', params),
+  getRunById: (id) => apiClient.get(`/api/agents/runs/${id}`),
+  runAgent: (agentName, task, projectId, inputPayload) => 
+    apiClient.post('/api/agents/run', {
+      agent_name: agentName,
+      task,
+      project_id: projectId,
+      input_payload: inputPayload || {}
+    }),
 };

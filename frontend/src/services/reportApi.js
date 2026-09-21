@@ -1,5 +1,8 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const reportApi = {
-  get: (projectId = 'proj-001') => apiRequest(`/api/report?project_id=${encodeURIComponent(projectId)}`)
+  generateReport: (projectId, format = 'markdown') =>
+    apiClient.post('/api/report', { project_id: projectId, format }),
+  generate: (projectId, format = 'markdown') =>
+    apiClient.post('/api/report', { project_id: projectId, format }),
 };

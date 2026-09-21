@@ -1,6 +1,6 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const reproducibilityApi = {
-  get: (experimentId) => apiRequest(`/api/reproducibility/${experimentId}`),
-  check: (experimentId) => apiRequest(`/api/reproducibility/${experimentId}/check`, { method: 'POST' })
+  getRecord: (experimentId) => apiClient.get(`/api/reproducibility/${experimentId}`),
+  checkReproducibility: (experimentId) => apiClient.post(`/api/reproducibility/${experimentId}/check`),
 };

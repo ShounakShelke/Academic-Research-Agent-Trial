@@ -1,6 +1,11 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const experimentApi = {
-  list: () => apiRequest('/api/experiments'),
-  run: (id, seed = 42) => apiRequest(`/api/experiments/${id}/run`, { method: 'POST', body: JSON.stringify({ seed }) })
+  getExperiments: (params) => apiClient.get('/api/experiments', params),
+  list: (params) => apiClient.get('/api/experiments', params),
+  getExperimentById: (id) => apiClient.get(`/api/experiments/${id}`),
+  createExperiment: (data) => apiClient.post('/api/experiments', data),
+  create: (data) => apiClient.post('/api/experiments', data),
+  runExperiment: (id) => apiClient.post(`/api/experiments/${id}/run`),
+  run: (id) => apiClient.post(`/api/experiments/${id}/run`),
 };

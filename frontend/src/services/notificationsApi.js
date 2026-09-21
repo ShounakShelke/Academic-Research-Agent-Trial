@@ -1,6 +1,7 @@
-import { apiRequest } from './apiClient';
+import { apiClient } from './apiClient';
 
 export const notificationsApi = {
-  list: () => apiRequest('/api/notifications'),
-  markRead: (id) => apiRequest(`/api/notifications/${id}/read`, { method: 'POST' })
+  getNotifications: () => apiClient.get('/api/notifications'),
+  list: () => apiClient.get('/api/notifications'),
+  markRead: (id) => apiClient.post(`/api/notifications/${id}/read`),
 };

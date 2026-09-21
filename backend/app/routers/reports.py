@@ -1,15 +1,14 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
 from app.database import get_db
-from app.models import ResearchProject
-from app.services.report_service import build_report
-from app.services.serializers import project_to_dict
+from app.schemas import GenerateReportRequest, ReportOut
+from app.services.report_service import ReportService
 
-router = APIRouter(prefix="/api/report", tags=["reports"])
+router = APIRouter(prefix="/api/report", tags=["Research Reports"])
 
-
-@router.get("")
-def report(project_id: str = "proj-001", db: Session = Depends(get_db)):
-    project = db.get(ResearchProject, project_id) or db.query(ResearchProject).first()
-    return build_report(project_to_dict(project))
+@router.post("", response_model=ReportOut)
+def generate_report_endpoint(req: GenerateReportRequest, db: Session = Depends(get_db)):
+    try:
+        return ReportService.generate_report(req.project_id, db)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))

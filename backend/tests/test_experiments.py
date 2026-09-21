@@ -1,10 +1,5 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-
-def test_experiment_run():
-    with TestClient(app) as client:
-        response = client.post("/api/experiments/exp-001/run", json={"seed": 7})
+def test_experiment_run(client):
+    response = client.post("/api/experiments/exp-001/run")
     assert response.status_code == 200
-    assert response.json()["status"] == "completed"
+    assert response.json()["status"] == "COMPLETED"
+    assert "cycles" in response.json()["rmse"]

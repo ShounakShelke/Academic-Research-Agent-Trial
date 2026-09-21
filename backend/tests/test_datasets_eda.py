@@ -1,12 +1,9 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-
-def test_datasets_and_eda():
-    with TestClient(app) as client:
-        datasets = client.get("/api/datasets")
-        eda = client.post("/api/eda", json={"datasetId": "ds-001"})
+def test_datasets_and_eda(client):
+    datasets = client.get("/api/datasets")
     assert datasets.status_code == 200
-    assert datasets.json()[0]["qualityScore"]
-    assert eda.json()["datasetId"] == "ds-001"
+    assert len(datasets.json()) >= 8
+    
+    eda = client.post("/api/eda", json={"dataset_id": "ds-001"})
+    assert eda.status_code == 200
+    assert eda.json()["dataset_id"] == "ds-001"
+    assert "descriptive_statistics" in eda.json()

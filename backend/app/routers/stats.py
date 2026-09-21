@@ -1,11 +1,17 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from app.schemas import StatTestRequest, StatTestResponse
+from app.services.stats_service import StatisticsService
 
-from app.schemas import StatisticsRequest
-from app.services.stats_service import run_statistical_test
+router = APIRouter(prefix="/api/statistics", tags=["Statistical Significance Testing"])
 
-router = APIRouter(prefix="/api/statistics", tags=["statistics"])
-
-
-@router.post("/test")
-def statistical_test(request: StatisticsRequest):
-    return run_statistical_test(request.a, request.b, request.test)
+@router.post("/test", response_model=StatTestResponse)
+def run_statistical_test_endpoint(req: StatTestRequest):
+    try:
+        return StatisticsService.run_statistical_test(
+            test_type=req.test_type,
+            group_a=req.group_a,
+            group_b=req.group_b,
+            alpha=req.alpha or 0.05
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
