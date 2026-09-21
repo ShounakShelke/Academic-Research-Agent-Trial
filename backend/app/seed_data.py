@@ -1,0 +1,178 @@
+PROJECTS = [
+    {
+        "id": "proj-001",
+        "title": "Uncertainty-Aware Reinforcement Learning for Predictive Maintenance",
+        "domain": "Predictive Maintenance / RL",
+        "status": "Active",
+        "progress": 74,
+        "question": "Can uncertainty-aware RL policies outperform RUL heuristic baselines on the NASA C-MAPSS FD002 turbofan dataset under high sensor noise?",
+        "created_at": "2026-09-01",
+        "updated_at": "2026-09-11 22:40",
+    },
+    {
+        "id": "proj-002",
+        "title": "Scientific NLP Claim Verification via Knowledge Graph Grounding",
+        "domain": "Scientific NLP",
+        "status": "In Review",
+        "progress": 90,
+        "question": "Does Neo4j entity-relation path grounding reduce LLM hallucinated claims in automated literature reviews?",
+        "created_at": "2026-08-15",
+        "updated_at": "2026-09-10 14:15",
+    },
+    {
+        "id": "proj-003",
+        "title": "Deep Generative Time-Series Forecasting for Financial Volatility",
+        "domain": "Time-Series Forecasting",
+        "status": "Planning",
+        "progress": 36,
+        "question": "Can diffusion-style sequence models improve calibrated volatility forecasts across changing market regimes?",
+        "created_at": "2026-09-05",
+        "updated_at": "2026-09-12 09:30",
+    },
+]
+
+PAPERS = [
+    {
+        "id": "paper-001",
+        "title": "Autonomous Multi-Agent Collaboration for Deep Scientific Literature Review",
+        "authors": ["Dr. Aris Thorne", "Elena Rostova", "Marcus Vance"],
+        "venue": "NeurIPS 2025",
+        "year": 2025,
+        "citations": 142,
+        "source": "arXiv:2501.08921",
+        "doi": "10.48550/arXiv.2501.08921",
+        "abstract": "We introduce a hierarchical multi-agent framework designed to autonomously query, summarize, and cross-verify academic literature.",
+        "fields": ["Computer Science", "Artificial Intelligence", "Multi-Agent Systems"],
+        "open_access": True,
+        "methodology": "Hierarchical graph neural networks combined with LLM-based agent reasoning loops.",
+        "dataset": "ArXiv 2.5M Corpus, OpenAlex API",
+        "metrics": "94.2% citation verification accuracy, 3.4x faster synthesis speed.",
+        "findings": "Decomposed multi-agent pipelines reduce hallucinated citations by 88% compared to single-prompt summaries.",
+        "limitations": "Higher API token cost and latency during multi-hop graph expansion.",
+        "claims": [
+            {"id": "c1", "text": "Multi-agent decomposition reduces citation hallucination by 88%", "status": "Verified", "confidence": 0.96},
+            {"id": "c2", "text": "Graph traversal reduces context retrieval latency by 3.4x", "status": "Verified", "confidence": 0.92},
+        ],
+    },
+    {
+        "id": "paper-002",
+        "title": "Graph-Guided Citation Traversal and Automated Hypothesis Generation",
+        "authors": ["Sophia Chen", "David K. Miller"],
+        "venue": "ICLR 2024",
+        "year": 2024,
+        "citations": 310,
+        "source": "arXiv:2403.11204",
+        "doi": "10.48550/arXiv.2403.11204",
+        "abstract": "Automating scientific discovery requires traversing complex citation trees with graph-structured retrieval and hypothesis scoring.",
+        "fields": ["Machine Learning", "Graph Neural Networks"],
+        "open_access": True,
+        "methodology": "Heterogeneous graph embeddings plus retrieval augmented generation.",
+        "dataset": "PubMed Central and Semantic Scholar API",
+        "metrics": "Recall@10 = 0.89, Precision = 0.82 on hypothesis benchmarks.",
+        "findings": "Citation graph structure significantly boosts context retention for long-context research workflows.",
+        "limitations": "Requires periodic re-indexing of citation databases.",
+        "claims": [{"id": "c3", "text": "Recall@10 reaches 0.89 on scientific hypothesis benchmarks", "status": "Verified", "confidence": 0.94}],
+    },
+    {
+        "id": "paper-003",
+        "title": "Robust PDF Layout Parsing and Table Extraction in Biomedical Papers",
+        "authors": ["Lucas Vance", "Hannah Al-Mansoor"],
+        "venue": "ACL 2024",
+        "year": 2024,
+        "citations": 89,
+        "source": "PubMed Central",
+        "doi": "10.1016/j.jbi.2024.104612",
+        "abstract": "Parsing dense academic PDFs with multi-column layouts and complex inline data tables remains a bottleneck for scientific AI agents.",
+        "fields": ["Biomedical Informatics", "NLP"],
+        "open_access": False,
+        "methodology": "Vision Transformer plus layout-aware OCR engine.",
+        "dataset": "PMC-Table-10k dataset",
+        "metrics": "BLEU = 91.4 on table reconstruction, F1 = 0.95 on section tagging.",
+        "findings": "Vision-first parsers outperform text-stream heuristics by 24% on multi-column academic papers.",
+        "limitations": "Struggles with low-resolution scanned legacy documents.",
+        "claims": [{"id": "c4", "text": "Vision-first OCR outperforms standard heuristic parsers by 24%", "status": "Needs Verification", "confidence": 0.78}],
+    },
+]
+
+DATASETS = [
+    {
+        "id": "ds-001",
+        "name": "NASA C-MAPSS Turbofan Prognostics (FD002)",
+        "source": "NASA Prognostics Data Repository",
+        "license": "Public Domain",
+        "size": "142.8 MB",
+        "rows": 53759,
+        "columns": 26,
+        "task": "Remaining Useful Life (RUL) Prediction / Time Series",
+        "quality_score": "98/100",
+        "missing_values": 0,
+        "temporal_structure": "Sensor time-series trajectories (21 sensor channels)",
+        "preview": [
+            {"unit": 1, "cycle": 1, "setting_1": -0.0007, "s2": 641.82, "s3": 1589.70, "rul": 191},
+            {"unit": 1, "cycle": 2, "setting_1": 0.0019, "s2": 642.15, "s3": 1591.82, "rul": 190},
+        ],
+    },
+    {
+        "id": "ds-002",
+        "name": "PubMed Central Claim Classification Corpus",
+        "source": "NCBI / NIH",
+        "license": "CC-BY 4.0",
+        "size": "64.2 MB",
+        "rows": 12500,
+        "columns": 8,
+        "task": "Scientific Text Classification & Claim Verification",
+        "quality_score": "94/100",
+        "missing_values": 12,
+        "temporal_structure": "Static annotated corpus",
+        "preview": [{"claim": "Treatment improves response rate", "label": "supports", "confidence": 0.91}],
+    },
+    {
+        "id": "ds-003",
+        "name": "CWRU Bearing Fault Diagnosis",
+        "source": "Case Western Reserve University",
+        "license": "Research Use",
+        "size": "210.4 MB",
+        "rows": 121000,
+        "columns": 12,
+        "task": "Fault Classification",
+        "quality_score": "92/100",
+        "missing_values": 0,
+        "temporal_structure": "Vibration signal windows",
+        "preview": [{"rpm": 1797, "fault": "inner_race", "window_rms": 0.42}],
+    },
+]
+
+EXPERIMENTS = [
+    {"id": "exp-001", "name": "Baseline Random Forest Regressor (FD002)", "model": "Random Forest", "dataset": "NASA C-MAPSS FD002", "rmse": "18.4 cycles", "mae": "13.2 cycles", "r2": "0.84", "status": "Completed", "execution_time": "14.2s", "parameters": {"trees": 300}},
+    {"id": "exp-002", "name": "LSTM Recurrent Temporal Predictor", "model": "PyTorch 2-Layer LSTM", "dataset": "NASA C-MAPSS FD002", "rmse": "15.1 cycles", "mae": "11.0 cycles", "r2": "0.89", "status": "Completed", "execution_time": "142.0s", "parameters": {"hidden": 128, "epochs": 40}},
+    {"id": "exp-003", "name": "Uncertainty-Aware PPO Policy (Gym)", "model": "PPO + Ensembles", "dataset": "NASA C-MAPSS FD002", "rmse": "12.8 cycles", "mae": "9.1 cycles", "r2": "0.93", "status": "Running (Epoch 45)", "execution_time": "310.0s", "parameters": {"gamma": 0.99, "ensemble": 5}},
+]
+
+CLAIMS = [
+    {"id": "ev-1", "claim": "Multi-agent decomposition reduces citation hallucination by 88% compared to single-prompt LLMs.", "source": "arXiv:2501.08921 (Page 6, Section 4.2)", "span": "Benchmark evaluation across 500 literature queries reported an 88% reduction in invalid citation references.", "confidence": 0.96, "status": "VERIFIED_TRUE", "verifier": "Reviewer Agent v2.4"},
+    {"id": "ev-2", "claim": "Vision-first OCR parsers outperform standard text-stream extraction by 24%.", "source": "PubMed Central PMC104612 (Page 4, Table 2)", "span": "LayoutParser-Bio achieved F1=0.95 vs F1=0.71 for heuristic parsers on multi-column extraction.", "confidence": 0.89, "status": "VERIFIED_TRUE", "verifier": "Evidence RAG Layer"},
+]
+
+AGENTS = [
+    {"id": "agent-lit", "name": "Literature Collector Agent", "role": "Scholarly Search & Source Ranking", "status": "completed", "progress": 100, "current_task": "Fetched 45 relevant papers from arXiv and OpenAlex", "logs": ["[10:00:02] literature.search", "[10:00:08] Retrieved 45 metadata records."], "latency_ms": 240, "tokens": 1420},
+    {"id": "agent-pdf", "name": "Paper Extraction Agent", "role": "PDF Parsing & Claim Extraction", "status": "running", "progress": 82, "current_task": "Extracting tables and equations from paper-001", "logs": ["[10:01:00] pdf.parse", "[10:01:30] 4 empirical claims identified."], "latency_ms": 820, "tokens": 2110},
+    {"id": "agent-eda", "name": "EDA & Dataset Agent", "role": "Statistical Profiling & Data Leakage Checks", "status": "completed", "progress": 100, "current_task": "Completed sensor variance and temporal correlation matrix", "logs": ["[10:02:00] eda.profile", "[10:02:22] Leakage check passed."], "latency_ms": 415, "tokens": 640},
+    {"id": "agent-exp", "name": "Experiment & RL Agent", "role": "Baseline Execution & Policy Training", "status": "running", "progress": 45, "current_task": "Training PPO policy on C-MAPSS RUL environment", "logs": ["[10:03:00] experiment.run", "[10:03:45] Epoch 45 reward = -12.4."], "latency_ms": 1180, "tokens": 980},
+]
+
+GRAPH_NODES = [
+    {"id": "n1", "label": "Autonomous Multi-Agent Lit Review", "type": "Paper", "year": 2025, "color": "#1C3FE0"},
+    {"id": "n2", "label": "Graph-Guided Citation Traversal", "type": "Paper", "year": 2024, "color": "#1C3FE0"},
+    {"id": "n3", "label": "LayoutParser-Bio", "type": "Paper", "year": 2024, "color": "#1C3FE0"},
+    {"id": "n4", "label": "NASA C-MAPSS (FD002)", "type": "Dataset", "color": "#0891B2"},
+    {"id": "n5", "label": "PPO Policy with Uncertainty", "type": "Method", "color": "#7057D9"},
+    {"id": "n6", "label": "Citation Hallucination Reduction", "type": "Finding", "color": "#168A5A"},
+]
+
+GRAPH_EDGES = [
+    {"source": "n1", "target": "n2", "label": "CITES"},
+    {"source": "n1", "target": "n3", "label": "USES_METHOD"},
+    {"source": "n5", "target": "n4", "label": "EVALUATES_ON"},
+    {"source": "n1", "target": "n6", "label": "REPORTS_FINDING"},
+    {"source": "n2", "target": "n6", "label": "SUPPORTS"},
+]

@@ -6,15 +6,15 @@
   :root {
     --bg-grid: rgba(200, 205, 215, 0.45);
     --bg-surface: #FFFFFF;
-    --bg-[#080A0F]: #F8FAFC;
-    --text-[#F5F7FA]: #0F172A;
+    --app-bg: #F8FAFC;
+    --app-text: #0F172A;
   }
   
   .dark {
     --bg-grid: rgba(40, 46, 57, 0.25);
     --bg-surface: #11151D;
-    --bg-[#080A0F]: #080A0F;
-    --text-[#F5F7FA]: #F5F7FA;
+    --app-bg: #080A0F;
+    --app-text: #F5F7FA;
   }
 }
 

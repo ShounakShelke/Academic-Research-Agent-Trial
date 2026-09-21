@@ -54,6 +54,15 @@ import {
   mockEvidence, 
   mockExperiments 
 } from './data/mockData';
+import { researchApi } from './services/researchApi';
+import { literatureApi } from './services/literatureApi';
+import { datasetApi } from './services/datasetApi';
+import { edaApi } from './services/edaApi';
+import { experimentApi } from './services/experimentApi';
+import { graphApi } from './services/graphApi';
+import { evidenceApi } from './services/evidenceApi';
+import { agentApi } from './services/agentApi';
+import { chatApi } from './services/chatApi';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
@@ -65,6 +74,17 @@ export default function App() {
   const [selectedPaper, setSelectedPaper] = useState(mockPapers[0]);
   const [selectedNode, setSelectedNode] = useState(mockGraphNodes[0]);
   const [selectedDataset, setSelectedDataset] = useState(mockDatasets[0]);
+  const [projects, setProjects] = useState(mockProjects);
+  const [papers, setPapers] = useState(mockPapers);
+  const [datasets, setDatasets] = useState(mockDatasets);
+  const [agents, setAgents] = useState(mockAgents);
+  const [graphNodes, setGraphNodes] = useState(mockGraphNodes);
+  const [graphEdges, setGraphEdges] = useState(mockGraphEdges);
+  const [evidence, setEvidence] = useState(mockEvidence);
+  const [experiments, setExperiments] = useState(mockExperiments);
+  const [dashboardStats, setDashboardStats] = useState(null);
+  const [edaProfile, setEdaProfile] = useState(null);
+  const [apiStatus, setApiStatus] = useState('connecting');
 
   // Models State (Default + User Custom Models from localStorage)
   const [modelsList, setModelsList] = useState(() => {
@@ -125,6 +145,61 @@ export default function App() {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadWorkspaceData() {
+      try {
+        const [
+          statsResult,
+          projectResult,
+          paperResult,
+          datasetResult,
+          experimentResult,
+          graphResult,
+          evidenceResult,
+          agentResult
+        ] = await Promise.all([
+          researchApi.stats(),
+          researchApi.list(),
+          literatureApi.list(),
+          datasetApi.list(),
+          experimentApi.list(),
+          graphApi.get(),
+          evidenceApi.claims(),
+          agentApi.runs()
+        ]);
+
+        if (cancelled) return;
+
+        setDashboardStats(statsResult);
+        setProjects(projectResult);
+        setPapers(paperResult);
+        setDatasets(datasetResult);
+        setExperiments(experimentResult);
+        setGraphNodes(graphResult.nodes || []);
+        setGraphEdges(graphResult.edges || []);
+        setEvidence(evidenceResult);
+        setAgents(agentResult);
+        setSelectedPaper(paperResult[0] || mockPapers[0]);
+        setSelectedDataset(datasetResult[0] || mockDatasets[0]);
+        setSelectedNode((graphResult.nodes || [])[0] || mockGraphNodes[0]);
+        setApiStatus('live');
+
+        const profile = await edaApi.run((datasetResult[0] || mockDatasets[0]).id);
+        if (!cancelled) setEdaProfile(profile);
+      } catch (error) {
+        console.warn('Using local fallback data because API is unavailable:', error);
+        if (!cancelled) setApiStatus('fallback');
+      }
+    }
+
+    loadWorkspaceData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Save custom models to localStorage
   const handleAddCustomModel = (e) => {
     e.preventDefault();
@@ -154,7 +229,7 @@ export default function App() {
     setShowModelsModal(false);
   };
 
-  const handleRunTerminalCommand = (e) => {
+  const handleRunTerminalCommand = async (e) => {
     e?.preventDefault();
     if (!chatInput.trim()) return;
 
@@ -178,7 +253,16 @@ export default function App() {
 
     setTerminalLogs(prev => [...prev, newLogUser]);
 
-    setTimeout(() => {
+    try {
+      const newLogAgent = await chatApi.send({
+        message: userMsg,
+        model: activeModel.name,
+        provider: activeModel.provider
+      });
+      setTerminalLogs(prev => [...prev, newLogAgent]);
+      setApiStatus('live');
+    } catch (error) {
+      console.warn('Falling back to local terminal response:', error);
       const newLogAgent = {
         id: Date.now() + 1,
         timestamp: new Date().toLocaleTimeString('en-US', { hour12: false }),
@@ -191,12 +275,14 @@ export default function App() {
         reasoning: `Decomposed command "${userMsg}" using active LLM backend (${activeModel.name} @ ${activeModel.endpoint}).`,
         summary: `Processed query against literature graph. Verified claim grounding via ${activeModel.provider} endpoint.`,
         toolCall: `llm.route(model="${activeModel.name}", endpoint="${activeModel.endpoint}")`,
-        sources: [mockPapers[0].source, mockPapers[1].source],
-        evidence: 'Claim grounded against Neo4j knowledge graph nodes.'
+        sources: [papers[0]?.source, papers[1]?.source].filter(Boolean),
+        evidence: 'Claim grounded against knowledge graph nodes.'
       };
       setTerminalLogs(prev => [...prev, newLogAgent]);
+      setApiStatus('fallback');
+    } finally {
       setIsExecuting(false);
-    }, 1000);
+    }
   };
 
   const commandList = [
@@ -512,9 +598,9 @@ export default function App() {
               {/* Research Metrics Stats */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Active Projects', val: '2 Workspaces', sub: 'Updated today' },
-                  { label: 'Indexed Literature', val: '1,420 Papers', sub: 'arXiv, PubMed, OpenAlex' },
-                  { label: 'Knowledge Graph', val: '850 Entities', sub: 'Neo4j Grounded' },
+                  { label: 'Active Projects', val: `${dashboardStats?.activeProjects ?? projects.length} Workspaces`, sub: dashboardStats?.updated ? `Updated ${dashboardStats.updated}` : 'Updated today' },
+                  { label: 'Indexed Literature', val: `${(dashboardStats?.indexedLiterature ?? 1420).toLocaleString()} Papers`, sub: 'arXiv, PubMed, OpenAlex' },
+                  { label: 'Knowledge Graph', val: `${(dashboardStats?.knowledgeGraphEntities ?? graphNodes.length).toLocaleString()} Entities`, sub: apiStatus === 'live' ? 'Live API Grounded' : 'Fallback Graph' },
                   { label: 'Active LLM Provider', val: activeModel.name, sub: activeModel.provider }
                 ].map((s, i) => (
                   <div key={i} className={`p-4 rounded-xl border space-y-1 ${
@@ -531,7 +617,7 @@ export default function App() {
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">Active Research Workspaces</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {mockProjects.map(proj => (
+                  {projects.map(proj => (
                     <div key={proj.id} className={`p-4 rounded-xl border space-y-3 ${
                       darkMode ? 'bg-[#11151D] border-[#282E39]' : 'bg-[#FFFFFF] border-[#E2E8F0] shadow-sm'
                     }`}>
@@ -678,7 +764,7 @@ export default function App() {
             <div className="space-y-4 max-w-5xl mx-auto">
               <h3 className="text-lg font-bold">Academic Literature Library</h3>
               <div className="space-y-3">
-                {mockPapers.map(paper => (
+                {papers.map(paper => (
                   <div key={paper.id} className={`p-4 rounded-xl border space-y-3 ${
                     darkMode ? 'bg-[#11151D] border-[#282E39]' : 'bg-[#FFFFFF] border-[#E2E8F0] shadow-sm'
                   }`}>
@@ -709,7 +795,7 @@ export default function App() {
             <div className="space-y-4 max-w-5xl mx-auto">
               <h3 className="text-lg font-bold">Dataset Registry &amp; Quality Metrics</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {mockDatasets.map(ds => (
+                {datasets.map(ds => (
                   <div key={ds.id} className={`p-4 rounded-xl border space-y-3 ${
                     darkMode ? 'bg-[#11151D] border-[#282E39]' : 'bg-[#FFFFFF] border-[#E2E8F0] shadow-sm'
                   }`}>
@@ -737,13 +823,20 @@ export default function App() {
               <div className={`p-5 rounded-xl border font-mono space-y-4 ${darkMode ? 'bg-[#11151D] border-[#282E39]' : 'bg-[#FFFFFF] border-[#E2E8F0] shadow-sm'}`}>
                 <h4 className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">Sensor Variance &amp; Correlation Matrix</h4>
                 <div className="grid grid-cols-5 gap-2 text-center text-xs">
-                  {['s1', 's2', 's3', 's4', 's5'].map((s, idx) => (
+                  {(edaProfile ? Object.keys(edaProfile.correlations || {}).slice(0, 5) : ['s1', 's2', 's3', 's4', 's5']).map((s, idx) => (
                     <div key={idx} className={`p-3 rounded border ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                       <p className="text-indigo-600 dark:text-indigo-400 font-bold">{s}</p>
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">r = {(0.85 - idx * 0.12).toFixed(2)}</p>
+                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">r = {edaProfile?.correlations?.[s] ? Object.values(edaProfile.correlations[s])[0]?.toFixed?.(2) ?? '1.00' : (0.85 - idx * 0.12).toFixed(2)}</p>
                     </div>
                   ))}
                 </div>
+                {edaProfile && (
+                  <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <p>Rows: <span className="font-bold text-slate-800 dark:text-slate-200">{edaProfile.rows.toLocaleString()}</span></p>
+                    <p>Missing: <span className="font-bold text-slate-800 dark:text-slate-200">{edaProfile.missingValues}</span></p>
+                    <p>Duplicates: <span className="font-bold text-slate-800 dark:text-slate-200">{edaProfile.duplicateRows}</span></p>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -763,7 +856,7 @@ export default function App() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {mockExperiments.map(exp => (
+                    {experiments.map(exp => (
                       <tr key={exp.id} className={darkMode ? 'hover:bg-slate-900/50' : 'hover:bg-slate-50'}>
                         <td className="p-3 font-semibold text-indigo-600 dark:text-indigo-300">{exp.name}</td>
                         <td className="p-3 text-slate-500">{exp.model}</td>
@@ -785,10 +878,10 @@ export default function App() {
                 darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
               }`}>
                 <svg className="w-full h-full">
-                  {mockGraphEdges.map((e, i) => (
+                  {graphEdges.map((e, i) => (
                     <line key={i} x1={150 + i*100} y1={100 + i*40} x2={350 + i*50} y2={200} stroke="#94A3B8" strokeWidth="2" strokeDasharray="4 4" />
                   ))}
-                  {mockGraphNodes.map((n, i) => (
+                  {graphNodes.map((n, i) => (
                     <g key={n.id} onClick={() => setSelectedNode(n)} className="cursor-pointer">
                       <circle cx={150 + i*110} cy={120 + (i%2)*100} r="20" fill={n.color} />
                       <text x={150 + i*110} y={155 + (i%2)*100} textAnchor="middle" fill={darkMode ? "#cbd5e1" : "#1e293b"} fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">
@@ -805,7 +898,7 @@ export default function App() {
             <div className="space-y-4 max-w-5xl mx-auto">
               <h3 className="text-lg font-bold">Evidence Grounding Matrix</h3>
               <div className="space-y-3">
-                {mockEvidence.map(ev => (
+                {evidence.map(ev => (
                   <div key={ev.id} className={`p-4 rounded-xl border space-y-2 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">{ev.status}</span>
@@ -834,7 +927,7 @@ export default function App() {
             <div className="space-y-4 max-w-5xl mx-auto">
               <h3 className="text-lg font-bold">Autonomous AI Agents Monitor</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {mockAgents.map(ag => (
+                {agents.map(ag => (
                   <div key={ag.id} className={`p-4 rounded-xl border space-y-2 font-mono text-xs ${
                     darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
                   }`}>
